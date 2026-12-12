@@ -14,6 +14,9 @@ class ResendMailProvider
 
     /**
      * mail.providers - advertise Resend and whether it can send now.
+     *
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
      */
     public static function provider(array $payload): array
     {
