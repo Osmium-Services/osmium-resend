@@ -20,6 +20,7 @@ class ResendMailer implements PlainTextMailer
     private const SEND_URL = 'https://api.resend.com/emails';
     private const USER_AGENT = 'osmium-resend/1.0';
 
+    /** @param \Osmium\Core\Config $config */
     public function __construct(private object $config) {}
 
     /**
@@ -71,7 +72,8 @@ class ResendMailer implements PlainTextMailer
         $payload = \json_encode($message);
 
         $ch = \curl_init(self::SEND_URL);
-        \curl_setopt_array($ch, [
+        /** @var array<int, mixed> $options */
+        $options = [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $payload,
             CURLOPT_HTTPHEADER => [
@@ -81,7 +83,8 @@ class ResendMailer implements PlainTextMailer
             CURLOPT_USERAGENT => self::USER_AGENT,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 30,
-        ]);
+        ];
+        \curl_setopt_array($ch, $options);
         $response = \curl_exec($ch);
         $curlError = \curl_error($ch);
         $httpCode = \curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -14,9 +14,11 @@ namespace Osmium\Services\Resend\Models;
  */
 class ResendConfig
 {
+    /** @var \stdClass|null */
     private static ?object $config = null;
     private static string $configPath = 'app/config/services/resend.json.php';
 
+    /** @return \stdClass */
     public static function get(): object
     {
         $configLoaded = self::$config !== null;
@@ -31,6 +33,12 @@ class ResendConfig
         }
 
         $content = \file_get_contents($configFile);
+        $unreadable = $content === false;
+        if ($unreadable) {
+            self::$config = self::defaults();
+            return self::$config;
+        }
+
         $jsonStart = \strpos(haystack: $content, needle: '{');
 
         $noJsonFound = $jsonStart === false;
@@ -60,6 +68,7 @@ class ResendConfig
         return (self::get()->apiKey ?? '') !== '';
     }
 
+    /** @return \stdClass */
     private static function defaults(): object
     {
         return (object) [
